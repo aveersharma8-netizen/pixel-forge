@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixelForge Studio — The AI-Native Creative Operating System</title>
+  <meta name="description" content="Professional editing power, effortless visual design, and AI that understands creative intent. One canvas for every creative workflow.">
+  
+  <!-- Modern Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@400;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Fabric.js Canvas Engine & Confetti Library via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="obsidian">
+
+  <!-- ==================== AMBIENT ANIMATED BACKGROUND ==================== -->
+  <canvas id="bgAmbientCanvas" class="bg-ambient-canvas"></canvas>
+  <div class="bg-ambient-glow" id="bgAmbientGlow"></div>
+
+  <div class="app-shell">
+
+    <!-- ==================== TOP GLOBAL NAVIGATION ==================== -->
+    <header class="top-navbar">
+      <div class="nav-left">
+        <div class="brand-logo" id="btnLogoHome" title="PixelForge Studio Home">
+          <div class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <span class="brand-title" id="brandLogoText">PixelForge</span>
+          <span class="brand-badge">AI v2.4</span>
+        </div>
+
+        <!-- Mode Switcher -->
+        <nav class="mode-tabs" id="modeTabs">
+          <button class="mode-tab active" data-view="studio" data-submode="create" id="tabModeCreate" title="Create Mode">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Create</span>
+          </button>
+          <button class="mode-tab" data-view="studio" data-submode="edit" id="tabModeEdit" title="Professional Edit Mode">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span>Edit</span>
+          </button>
+          <button class="mode-tab ai-tab" data-view="studio" data-submode="ai" id="tabModeAI" title="AI Studio">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            <span>AI Studio</span>
+          </button>
+          <button class="mode-tab" data-view="studio" data-submode="motion" id="tabModeMotion" title="Motion & Animation Studio">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Motion</span>
+          </button>
+          <button class="mode-tab" data-view="landing" id="tabModeLanding" title="Product Overview & Showcase">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Showcase</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Center AI Command Bar Trigger -->
+      <div class="nav-center">
+        <div class="ai-command-trigger" id="btnOpenCommandPalette" title="Open AI Command Center (Ctrl+K / Cmd+K)">
+          <div class="ai-trigger-content">
+            <span class="ai-sparkle-icon">✦</span>
+            <span id="aiCommandPlaceholder">Tell PixelForge what you want to create or edit...</span>
+          </div>
+          <span class="kbd-shortcut">⌘K</span>
+        </div>
+      </div>
+
+      <!-- Nav Right Controls -->
+      <div class="nav-right">
+        <div class="project-meta">
+          <input type="text" class="project-title-input" id="projectTitleInput" value="Untitled Campaign" title="Rename project">
+          <div class="autosave-status" id="autosaveStatus" title="Changes saved automatically">
+            <span class="autosave-dot"></span>
+            <span id="autosaveText">Saved</span>
+          </div>
+        </div>
+
+        <button class="btn-icon" id="btnUndo" title="Undo (Ctrl+Z)" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button class="btn-icon" id="btnRedo" title="Redo (Ctrl+Y)" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+        </button>
+
+        <button class="btn-icon" id="btnPresentationMode" title="Presentation Slide Mode (Full Screen)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </button>
+
+        <button class="btn-secondary" id="btnTemplatesModal" title="Open Template Gallery">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Templates</span>
+        </button>
+
+        <button class="btn-primary" id="btnOpenExportModal" title="Export Artwork">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== LANDING / PRODUCT SHOWCASE VIEW ==================== -->
+    <main class="view-container" id="viewLanding">
+      <div class="landing-view">
+        <section class="landing-hero">
+          <div class="hero-pill">
+            <span>✦ THE AI-NATIVE CREATIVE OPERATING SYSTEM</span>
+          </div>
+          <h1 class="hero-title">Create without limits.<br>Edit without complexity.</h1>
+          <p class="hero-subheading">PixelForge Studio unifies professional image editing, intuitive graphic design, layered AI generation, brand intelligence, and multi-format publishing into one living canvas.</p>
+          
+          <div class="hero-actions">
+            <button class="btn-primary" id="btnLandingStartCreating" style="padding: 12px 28px; font-size: 15px;">
+              <span>Start Creating in Studio</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+            <button class="btn-secondary" id="btnLandingOnboarding" style="padding: 12px 22px; font-size: 15px;">
+              <span>⚡ Personalize Workspace</span>
+            </button>
+          </div>
+
+          <!-- Hero Mini Sandbox -->
+          <div class="hero-sandbox">
+            <div class="sandbox-bar">
+              <input type="text" class="sandbox-input" id="heroSandboxInput" placeholder="Describe your vision (e.g. 'Futuristic AI Hackathon Poster with neon violet typography')...">
+              <button class="btn-primary" id="btnHeroGenerate">
+                <span>✦ Generate</span>
+              </button>
+            </div>
+            <div class="sandbox-chips">
+              <span style="font-size: 12px; color: var(--text-tertiary); align-self: center;">Try ideas:</span>
+              <button class="demo-chip" data-prompt="Futuristic AI Hackathon Poster with dark purple vibes and bold glowing typography">🚀 Tech Hackathon Poster</button>
+              <button class="demo-chip" data-prompt="Minimalist organic coffee brand social media promo with earthy warm tones">☕ Minimalist Coffee Brand</button>
+              <button class="demo-chip" data-prompt="Cyberpunk music festival banner with electric cyan and magenta gradients">⚡ Cyberpunk Synthwave Festival</button>
+              <button class="demo-chip" data-prompt="Modern SaaS product launch YouTube thumbnail with high contrast badge">📈 SaaS Product Launch</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Magic Bento Grid Section -->
+        <section class="magic-bento-section">
+          <div class="section-headline">
+            <h2>One Canvas. Every Creative Workflow.</h2>
+            <p>Eliminate switching between six separate apps. PixelForge handles your full creative pipeline.</p>
+          </div>
+
+          <div class="bento-grid">
+            <div class="bento-card span-2" id="bentoCardAI">
+              <div class="bento-card-glow"></div>
+              <div class="bento-icon">✦</div>
+              <h3>Layered AI Design Generation</h3>
+              <p>Unlike flat AI image generators, PixelForge creates fully editable vector text, background textures, geometrical containers, and accent badges so you retain 100% granular control over every pixel.</p>
+            </div>
+
+            <div class="bento-card" id="bentoCardEdit">
+              <div class="bento-card-glow"></div>
+              <div class="bento-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              </div>
+              <h3>Non-Destructive Adjustments</h3>
+              <p>12+ real-time filter adjustments, curves, HSL, layer blend modes, and interactive before/after split comparisons.</p>
+            </div>
+
+            <div class="bento-card">
+              <div class="bento-card-glow"></div>
+              <div class="bento-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
+              </div>
+              <h3>Smart Hierarchy Resize</h3>
+              <p>Adapt your master creative to Instagram Posts, Stories, YouTube Thumbnails, and LinkedIn banners while automatically preserving typographic hierarchy and logo positions.</p>
+            </div>
+
+            <div class="bento-card">
+              <div class="bento-card-glow"></div>
+              <div class="bento-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+              </div>
+              <h3>Brand Kit & Intelligence</h3>
+              <p>Store logos, color swatches, and typography rules. One click recolors any design to match your exact brand identity with locked margin boundaries.</p>
+            </div>
+
+            <div class="bento-card">
+              <div class="bento-card-glow"></div>
+              <div class="bento-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              </div>
+              <h3>Motion & Keyframe Studio</h3>
+              <p>Bring static graphics to life with entry/exit kinetic presets (Fade, Pop, Float, Slide, Typewriter) and export web-ready animations.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ==================== MAIN STUDIO WORKSPACE VIEW ==================== -->
+    <main class="view-container active" id="viewStudio">
+      <div class="studio-workspace">
+
+        <!-- ===== LEFT TOOL RAIL ===== -->
+        <aside class="tool-rail" id="toolRail">
+          <button class="rail-btn active" data-tool="select" title="Select & Transform (V)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>
+            <span>Select</span>
+          </button>
+          
+          <button class="rail-btn" data-tool="text" title="Typography Engine (T)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+            <span>Text</span>
+          </button>
+
+          <button class="rail-btn" data-tool="shapes" id="btnToolShapes" title="Shapes & Containers (R)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+            <span>Shapes</span>
+          </button>
+
+          <button class="rail-btn" data-tool="brush" title="Freehand Brush (B)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13.284a2.955 2.955 0 0 0 .154-4.226l-3.1-3.1a2.955 2.955 0 0 0-4.226.154L3.5 13.5l4 4 6.388-6.216z"/><path d="M7.5 17.5l-4 4"/></svg>
+            <span>Brush</span>
+          </button>
+
+          <button class="rail-btn" data-tool="crop" title="Canvas Crop & Ratio (C)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.13 1L6 16a2 2 0 0 0 2 2h15"/><path d="M1 6.13L16 6a2 2 0 0 1 2 2v15"/></svg>
+            <span>Crop</span>
+          </button>
+
+          <div class="tool-rail-divider"></div>
+
+          <button class="rail-btn ai-btn" data-tool="ai" id="btnRailAI" title="AI Assistant & Generator (⌘K)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            <span>AI Studio</span>
+          </button>
+
+          <button class="rail-btn" data-tool="assets" id="btnRailAssets" title="Asset & Stock Browser">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Assets</span>
+          </button>
+
+          <button class="rail-btn" data-tool="brand" id="btnRailBrand" title="Brand Kit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+            <span>Brand</span>
+          </button>
+
+          <button class="rail-btn" data-tool="motion" id="btnRailMotion" title="Motion Studio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Motion</span>
+          </button>
+
+          <div class="tool-rail-divider"></div>
+
+          <input type="file" id="imageFileInput" class="hidden-file" accept="image/*" multiple>
+          <button class="rail-btn" id="btnUploadImageRail" title="Upload Image or Asset">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Upload</span>
+          </button>
+        </aside>
+
+        <!-- ===== CENTER CANVAS STAGE ===== -->
+        <section class="canvas-stage" id="canvasStage">
+          <!-- Alignment Smart Snapping Guides -->
+          <div class="guide-line-x" id="guideLineX"></div>
+          <div class="guide-line-y" id="guideLineY"></div>
+
+          <div class="canvas-viewport" id="canvasViewport">
+            <!-- Fabric.js Canvas Container -->
+            <div class="fabric-canvas-container" id="fabricWrapper">
+              <canvas id="mainCanvas" width="1080" height="1080"></canvas>
+            </div>
+
+            <!-- Contextual Floating Toolbar (Attaches to Active Object) -->
+            <div class="floating-toolbar" id="floatingToolbar">
+              <button class="float-tool-btn" id="btnFloatDuplicate" title="Duplicate Object (Ctrl+D)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Duplicate</span>
+              </button>
+              <button class="float-tool-btn" id="btnFloatLayerUp" title="Bring Forward">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+                <span>Forward</span>
+              </button>
+              <button class="float-tool-btn" id="btnFloatLayerDown" title="Send Backward">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                <span>Backward</span>
+              </button>
+              <button class="float-tool-btn ai-highlight" id="btnFloatAICopilot" title="AI Suggestion for Object">
+                <span>✦ AI Edit</span>
+              </button>
+              <button class="float-tool-btn" id="btnFloatDelete" title="Delete Object (Del)" style="color: var(--danger);">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+
+            <!-- Before / After Comparison Split Slider Overlay -->
+            <div class="before-after-overlay" id="beforeAfterOverlay">
+              <div class="ba-slider-handle" id="baSliderHandle" style="left: 50%;">
+                <div class="ba-handle-knob">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/><polyline points="9 18 3 12 9 6"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Crop Bounding Box -->
+            <div class="crop-container" id="cropContainer">
+              <div class="crop-handle nw" data-handle="nw"></div>
+              <div class="crop-handle ne" data-handle="ne"></div>
+              <div class="crop-handle sw" data-handle="sw"></div>
+              <div class="crop-handle se" data-handle="se"></div>
+              <div class="crop-toolbar">
+                <button class="btn-primary" id="btnApplyCrop" style="padding: 4px 12px; font-size: 11px;">Apply Crop</button>
+                <button class="btn-secondary" id="btnCancelCrop" style="padding: 4px 10px; font-size: 11px;">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== RIGHT CONTEXT INSPECTOR PANEL ===== -->
+        <aside class="inspector-panel" id="inspectorPanel">
+          <div class="inspector-header">
+            <nav class="inspector-tabs" id="inspectorTabs">
+              <button class="inspector-tab active" data-tab="properties">Properties</button>
+              <button class="inspector-tab" data-tab="layers">Layers</button>
+              <button class="inspector-tab ai-tab" data-tab="ai">✦ AI Studio</button>
+              <button class="inspector-tab" data-tab="brand">Brand</button>
+              <button class="inspector-tab" data-tab="motion">Motion</button>
+              <button class="inspector-tab" data-tab="settings">Customizer</button>
+            </nav>
+          </div>
+
+          <div class="inspector-body" id="inspectorBody">
+
+            <!-- TAB 1: PROPERTIES (DYNAMIC CONTEXTUAL) -->
+            <div class="tab-pane active" id="paneProperties">
+
+              <!-- TEXT PROPERTIES (Contextual) -->
+              <div class="panel-section" id="sectionTextProps" style="display: none;">
+                <div class="section-title">Typography & Style</div>
+                <div class="control-row">
+                  <select class="styled-select" id="propFontFamily">
+                    <option value="Inter">Inter (Clean Modern)</option>
+                    <option value="Space Grotesk">Space Grotesk (Tech/Editorial)</option>
+                    <option value="Outfit">Outfit (Geometric Sans)</option>
+                    <option value="Playfair Display">Playfair Display (Luxury Serif)</option>
+                    <option value="Montserrat">Montserrat (Bold Header)</option>
+                    <option value="Syne">Syne (Avant-Garde Display)</option>
+                    <option value="Bebas Neue">Bebas Neue (Impact Poster)</option>
+                  </select>
+                </div>
+                <div class="control-row">
+                  <span class="control-label">Size</span>
+                  <div class="control-input-group">
+                    <input type="range" id="propFontSize" min="12" max="180" value="48">
+                    <span class="val-badge" id="valFontSize">48px</span>
+                  </div>
+                </div>
+                <div class="control-row">
+                  <span class="control-label">Color</span>
+                  <input type="color" id="propTextColor" value="#FFFFFF" style="width: 38px; height: 28px; cursor: pointer; border-radius: var(--radius-xs);">
+                  <span class="control-label" style="min-width: 40px;">Align</span>
+                  <div style="display: flex; gap: 4px;">
+                    <button class="btn-icon" style="width: 28px; height: 28px;" id="btnAlignLeft">L</button>
+                    <button class="btn-icon" style="width: 28px; height: 28px;" id="btnAlignCenter">C</button>
+                    <button class="btn-icon" style="width: 28px; height: 28px;" id="btnAlignRight">R</button>
+                  </div>
+                </div>
+                <div class="control-row">
+                  <span class="control-label">Line Spacing</span>
+                  <div class="control-input-group">
+                    <input type="range" id="propLineHeight" min="0.8" max="2.5" step="0.05" value="1.2">
+                    <span class="val-badge" id="valLineHeight">1.2</span>
+                  </div>
+                </div>
+                <div class="control-row">
+                  <span class="control-label">Letter Spacing</span>
+                  <div class="control-input-group">
+                    <input type="range" id="propCharSpacing" min="-50" max="300" step="10" value="0">
+                    <span class="val-badge" id="valCharSpacing">0</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SHAPE PROPERTIES (Contextual) -->
+              <div class="panel-section" id="sectionShapeProps" style="display: none;">
+                <div class="section-title">Shape & Fill</div>
+                <div class="control-row">
+                  <span class="control-label">Fill Color</span>
+                  <input type="color" id="propShapeFill" value="#7C5CFC" style="width: 40px; height: 28px; cursor: pointer; border-radius: var(--radius-xs);">
+                  <span class="control-label" style="min-width: 50px;">Stroke</span>
+                  <input type="color" id="propShapeStroke" value="#FFFFFF" style="width: 40px; height: 28px; cursor: pointer; border-radius: var(--radius-xs);">
+                </div>
+                <div class="control-row">
+                  <span class="control-label">Stroke Width</span>
+                  <div class="control-input-group">
+                    <input type="range" id="propStrokeWidth" min="0" max="24" value="0">
+                    <span class="val-badge" id="valStrokeWidth">0px</span>
+                  </div>
+                </div>
+                <div class="control-row">
+                  <span class="control-label">Corner Radius</span>
+                  <div class="control-input-group">
+                    <input type="range" id="propCornerRadius" min="0" max="100" value="12">
+                    <span class="val-badge" id="valCornerRadius">12px</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- QUICK SHAPES INSERTION -->
+              <div class="panel-section">
+                <div class="section-title">Insert Elements</div>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
+                  <button class="btn-secondary" id="btnAddRect" style="padding: 6px;" title="Add Rounded Card">█ Rect</button>
+                  <button class="btn-secondary" id="btnAddCircle" style="padding: 6px;" title="Add Circle">● Circle</button>
+                  <button class="btn-secondary" id="btnAddStar" style="padding: 6px;" title="Add Accent Star">★ Star</button>
+                  <button class="btn-secondary" id="btnAddBadge" style="padding: 6px;" title="Add Modern Pill Badge">✦ Badge</button>
+                </div>
+              </div>
+
+              <!-- IMAGE ADJUSTMENTS (NON-DESTRUCTIVE STACK) -->
+              <div class="panel-section" id="sectionAdjustments">
+                <div class="section-title">
+                  <span>Image Adjustments</span>
+                  <button class="btn-secondary" id="btnResetAdjustments" style="padding: 2px 8px; font-size: 10px;">Reset</button>
+                </div>
+
+                <div class="control-row">
+                  <span class="control-label">Brightness</span>
+                  <div class="control-input-group">
+                    <input type="range" id="adjBrightness" min="-100" max="100" value="0">
+                    <span class="val-badge" id="valBrightness">0</span>
+                  </div>
+                </div>
+
+                <div class="control-row">
+                  <span class="control-label">Contrast</span>
+                  <div class="control-input-group">
+                    <input type="range" id="adjContrast" min="-100" max="100" value="0">
+                    <span class="val-badge" id="valContrast">0</span>
+                  </div>
+                </div>
+
+                <div class="control-row">
+                  <span class="control-label">Saturation</span>
+                  <div class="control-input-group">
+                    <input type="range" id="adjSaturation" min="-100" max="100" value="0">
+                    <span class="val-badge" id="valSaturation">0</span>
+                  </div>
+                </div>
+
+                <div class="control-row">
+                  <span class="control-label">Temperature</span>
+                  <div class="control-input-group">
+                    <input type="range" id="adjTemperature" min="-100" max="100" value="0">
+                    <span class="val-badge" id="valTemperature">0</span>
+                  </div>
+                </div>
+
+                <div class="control-row">
+                  <span class="control-label">Vibrance</span>
+                  <div class="control-input-group">
+                    <input type="range" id="adjVibrance" min="-100" max="100" value="0">
+                    <span class="val-badge" id="valVibrance">0</span>
+                  </div>
+                </div>
+
+                <div class="control-row">
+                  <span class="control-label">Blur</span>
+                  <div class="control-input-group">
+                    <input type="range" id="adjBlur" min="0" max="30" value="0">
+                    <span class="val-badge" id="valBlur">0</span>
+                  </div>
+                </div>
+
+                <div class="control-row">
+                  <span class="control-label">Hue Rotate</span>
+                  <div class="control-input-group">
+                    <input type="range" id="adjHueRotate" min="0" max="360" value="0">
+                    <span class="val-badge" id="valHueRotate">0°</span>
+                  </div>
+                </div>
+
+                <div class="control-row">
+                  <span class="control-label">Sepia</span>
+                  <div class="control-input-group">
+                    <input type="range" id="adjSepia" min="0" max="100" value="0">
+                    <span class="val-badge" id="valSepia">0</span>
+                  </div>
+                </div>
+
+                <div class="control-row">
+                  <span class="control-label">Vignette</span>
+                  <div class="control-input-group">
+                    <input type="range" id="adjVignette" min="0" max="100" value="0">
+                    <span class="val-badge" id="valVignette">0</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- FILTER PRESETS -->
+              <div class="panel-section">
+                <div class="section-title">Color Presets</div>
+                <div class="filter-presets-grid">
+                  <button class="preset-chip active" data-preset="normal">Normal</button>
+                  <button class="preset-chip" data-preset="cinematic">Cinematic</button>
+                  <button class="preset-chip" data-preset="cyberpunk">Cyberpunk</button>
+                  <button class="preset-chip" data-preset="warmSunset">Warm Sunset</button>
+                  <button class="preset-chip" data-preset="arcticGlow">Arctic Glow</button>
+                  <button class="preset-chip" data-preset="noir">B&W Noir</button>
+                  <button class="preset-chip" data-preset="vintage">Vintage 70s</button>
+                  <button class="preset-chip" data-preset="pastel">Pastel Dream</button>
+                  <button class="preset-chip" data-preset="drama">High Drama</button>
+                </div>
+              </div>
+
+              <!-- QUICK ENHANCEMENTS -->
+              <div class="panel-section">
+                <div class="section-title">Intelligent Enhancements</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                  <button class="btn-secondary" id="btnAutoEnhance">✦ Auto-Enhance</button>
+                  <button class="btn-secondary" id="btnSharpen">Sharpen Detail</button>
+                  <button class="btn-secondary" id="btnRemoveBackground">Remove BG (AI)</button>
+                  <button class="btn-secondary" id="btnHarmonizeColors">Harmonize Colors</button>
+                </div>
+              </div>
+
+              <!-- OPACITY & BLEND MODES -->
+              <div class="panel-section">
+                <div class="section-title">Layer Compositing</div>
+                <div class="control-row">
+                  <span class="control-label">Opacity</span>
+                  <div class="control-input-group">
+                    <input type="range" id="propOpacity" min="0" max="100" value="100">
+                    <span class="val-badge" id="valOpacity">100%</span>
+                  </div>
+                </div>
+                <div class="control-row">
+                  <span class="control-label">Blend Mode</span>
+                  <select class="styled-select" id="propBlendMode">
+                    <option value="source-over">Normal</option>
+                    <option value="multiply">Multiply</option>
+                    <option value="screen">Screen</option>
+                    <option value="overlay">Overlay</option>
+                    <option value="darken">Darken</option>
+                    <option value="lighten">Lighten</option>
+                    <option value="color-dodge">Color Dodge</option>
+                    <option value="difference">Difference</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: LAYERS -->
+            <div class="tab-pane" id="paneLayers" style="display: none;">
+              <div class="panel-section">
+                <div class="section-title">
+                  <span>Canvas Layers</span>
+                  <div style="display: flex; gap: 4px;">
+                    <button class="btn-icon" id="btnAddTextLayer" style="width: 24px; height: 24px;" title="Add Text">+T</button>
+                    <button class="btn-icon" id="btnDeleteSelectedLayer" style="width: 24px; height: 24px; color: var(--danger);" title="Delete Layer">🗑</button>
+                  </div>
+                </div>
+                <div class="layers-tree" id="layersTree">
+                  <!-- Dynamic Layer Nodes populated via JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 3: AI STUDIO & COPILOT -->
+            <div class="tab-pane" id="paneAI" style="display: none;">
+              <div class="panel-section">
+                <div class="section-title">AI Layered Brief Generator</div>
+                <div class="ai-prompt-box">
+                  <textarea class="ai-textarea" id="aiStudioPromptInput" placeholder="Enter creative brief (e.g. 'Futuristic AI Conference Poster with dark purple lighting and cyber badge')..."></textarea>
+                  <button class="ai-btn-generate" id="btnAIStudioGenerate">
+                    <span>✦ Generate Layered Artwork</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- AI Design Critique & Copilot -->
+              <div class="panel-section">
+                <div class="section-title">
+                  <span>Creative Copilot Critique</span>
+                  <button class="btn-secondary" id="btnRunDesignCheck" style="padding: 2px 8px; font-size: 10px;">Check Canvas</button>
+                </div>
+                <div class="critique-card" id="critiqueCard">
+                  <div class="critique-item">
+                    <span>Visual Hierarchy</span>
+                    <span class="critique-status pass" id="critiqueHierarchy">✓ Excellent</span>
+                  </div>
+                  <div class="critique-item">
+                    <span>Color Contrast (WCAG)</span>
+                    <span class="critique-status pass" id="critiqueContrast">✓ 5.8:1 Compliant</span>
+                  </div>
+                  <div class="critique-item">
+                    <span>Layout Alignment</span>
+                    <span class="critique-status pass" id="critiqueAlignment">✓ Snapped to Grid</span>
+                  </div>
+                  <div class="critique-item">
+                    <span>Typography Pairing</span>
+                    <span class="critique-status pass" id="critiqueTypography">✓ Modern Pairing</span>
+                  </div>
+                  <button class="btn-secondary" id="btnAutoFixDesign" style="margin-top: 6px; font-size: 11px; width: 100%;">✦ One-Click Copilot Auto-Fix</button>
+                </div>
+              </div>
+
+              <!-- AI Style Remix -->
+              <div class="panel-section">
+                <div class="section-title">Style Remix</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                  <button class="btn-secondary" id="btnRemixPremium">💎 More Premium</button>
+                  <button class="btn-secondary" id="btnRemixMinimal">⚪ More Minimal</button>
+                  <button class="btn-secondary" id="btnRemixDramatic">🔥 More Dramatic</button>
+                  <button class="btn-secondary" id="btnRemixEditorial">📰 Editorial Magazine</button>
+                </div>
+              </div>
+
+              <!-- AI Copywriting Assistant -->
+              <div class="panel-section">
+                <div class="section-title">AI Copywriting Engine</div>
+                <input type="text" class="styled-input" id="aiCopyTopic" placeholder="Topic or product (e.g. 'Cyber Security Hackathon')...">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px;">
+                  <button class="btn-secondary" id="btnGenHeadline">Catchy Headline</button>
+                  <button class="btn-secondary" id="btnGenCTA">Power CTA</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 4: BRAND KIT -->
+            <div class="tab-pane" id="paneBrand" style="display: none;">
+              <div class="panel-section">
+                <div class="section-title">Active Brand Profile</div>
+                <select class="styled-select" id="selectBrandKit">
+                  <option value="forgeTech">ForgeTech (Electric Indigo & Cyan)</option>
+                  <option value="luxeGlow">Luxe Glow (Warm Gold & Espresso)</option>
+                  <option value="verdeEco">Verde Studio (Emerald & Lime)</option>
+                  <option value="cyberNova">CyberNova (Magenta & Neon Violet)</option>
+                </select>
+              </div>
+
+              <div class="panel-section">
+                <div class="section-title">Brand Color Palette</div>
+                <div class="brand-palette-row" id="brandPaletteSwatches">
+                  <!-- Swatches loaded via JS -->
+                </div>
+              </div>
+
+              <div class="panel-section">
+                <div class="section-title">Brand Typography</div>
+                <div style="font-size: 12px; color: var(--text-secondary); background: var(--bg-surface-2); padding: 8px; border-radius: var(--radius-sm);">
+                  <div>Header: <strong id="brandHeadingFont" style="color: var(--text-primary);">Space Grotesk Bold</strong></div>
+                  <div style="margin-top: 4px;">Body: <strong id="brandBodyFont" style="color: var(--text-primary);">Inter Regular</strong></div>
+                </div>
+              </div>
+
+              <div class="panel-section">
+                <div class="section-title">Brand Logos & Badges</div>
+                <div style="display: flex; gap: 8px;">
+                  <button class="btn-secondary" id="btnInsertBrandLogo" style="flex: 1;">+ Insert Primary Logo</button>
+                  <button class="btn-secondary" id="btnInsertBrandBadge" style="flex: 1;">+ Insert Watermark</button>
+                </div>
+              </div>
+
+              <div class="panel-section">
+                <button class="btn-primary" id="btnApplyBrandToCanvas" style="width: 100%;">✦ Apply Brand to Entire Canvas</button>
+              </div>
+            </div>
+
+            <!-- TAB 5: MOTION STUDIO -->
+            <div class="tab-pane" id="paneMotion" style="display: none;">
+              <div class="panel-section">
+                <div class="section-title">Element Animation Preset</div>
+                <select class="styled-select" id="selectMotionPreset">
+                  <option value="fadeIn">Fade In Smooth</option>
+                  <option value="slideUp">Slide Up Kinetic</option>
+                  <option value="popScale">Pop Scale Bounce</option>
+                  <option value="floatContinuous">Floating Ambient</option>
+                  <option value="pulseGlow">Pulse Glow</option>
+                  <option value="typewriter">Typewriter Lettering</option>
+                </select>
+              </div>
+
+              <div class="panel-section">
+                <div class="control-row">
+                  <span class="control-label">Duration</span>
+                  <div class="control-input-group">
+                    <input type="range" id="motionDuration" min="0.3" max="4.0" step="0.1" value="1.2">
+                    <span class="val-badge" id="valMotionDuration">1.2s</span>
+                  </div>
+                </div>
+                <div class="control-row">
+                  <span class="control-label">Delay</span>
+                  <div class="control-input-group">
+                    <input type="range" id="motionDelay" min="0" max="3.0" step="0.1" value="0.2">
+                    <span class="val-badge" id="valMotionDelay">0.2s</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel-section">
+                <div class="section-title">Playback & Timeline Preview</div>
+                <div style="display: flex; gap: 8px;">
+                  <button class="btn-primary" id="btnPlayMotion" style="flex: 1;">▶ Play Preview</button>
+                  <button class="btn-secondary" id="btnStopMotion" style="flex: 1;">⏹ Reset</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 6: WORKSPACE CUSTOMIZER -->
+            <div class="tab-pane" id="paneSettings" style="display: none;">
+              <div class="panel-section">
+                <div class="section-title">Studio Theme</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                  <button class="preset-chip active" data-theme="obsidian">🌑 Obsidian</button>
+                  <button class="preset-chip" data-theme="aurora">🌌 Aurora</button>
+                  <button class="preset-chip" data-theme="arctic">🧊 Arctic (Light)</button>
+                  <button class="preset-chip" data-theme="paper">☀️ Paper (Warm)</button>
+                  <button class="preset-chip" data-theme="oled">🖤 OLED Pitch</button>
+                  <button class="preset-chip" data-theme="sunset">🌅 Sunset Rose</button>
+                </div>
+              </div>
+
+              <div class="panel-section">
+                <div class="section-title">Custom Accent Color</div>
+                <div class="control-row">
+                  <span class="control-label">Color Picker</span>
+                  <input type="color" id="customAccentPicker" value="#7C5CFC" style="width: 50px; height: 32px; cursor: pointer; border-radius: var(--radius-xs);">
+                  <button class="btn-secondary" id="btnResetAccent" style="font-size: 11px;">Reset</button>
+                </div>
+              </div>
+
+              <div class="panel-section">
+                <div class="section-title">Workspace Layout Preset</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                  <button class="preset-chip active" data-layout="creator">⚡ Creator Mode</button>
+                  <button class="preset-chip" data-layout="designer">🎨 Designer Pro</button>
+                  <button class="preset-chip" data-layout="pro">🧑‍💻 Professional</button>
+                  <button class="preset-chip" data-layout="aifirst">✦ AI-First</button>
+                </div>
+              </div>
+
+              <div class="panel-section">
+                <div class="section-title">Ambient Particles (Web Threads)</div>
+                <div class="control-row">
+                  <span class="control-label">Intensity</span>
+                  <div class="control-input-group">
+                    <input type="range" id="bgIntensitySlider" min="0" max="100" value="60">
+                    <span class="val-badge" id="valBgIntensity">60%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel-section">
+                <div class="section-title">Settings Backup</div>
+                <div style="display: flex; gap: 8px;">
+                  <button class="btn-secondary" id="btnExportThemeJSON" style="flex: 1;">Export Config</button>
+                  <button class="btn-secondary" id="btnResetAllDefaults" style="flex: 1; color: var(--danger);">Reset All</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </aside>
+
+      </div>
+    </main>
+
+    <!-- ==================== BOTTOM MULTI-FORMAT & STATUS RAIL ==================== -->
+    <footer class="bottom-rail">
+      <div class="bottom-left">
+        <span style="font-size: 11px; font-weight: 700; color: var(--text-tertiary); text-transform: uppercase;">Smart Resize:</span>
+        <button class="page-chip active" data-w="1080" data-h="1080" data-format="Instagram Post">
+          <strong>1:1</strong>
+          <span>Instagram (1080×1080)</span>
+        </button>
+        <button class="page-chip" data-w="1080" data-h="1920" data-format="Story / Reel">
+          <strong>9:16</strong>
+          <span>Story (1080×1920)</span>
+        </button>
+        <button class="page-chip" data-w="1280" data-h="720" data-format="YouTube Thumb">
+          <strong>16:9</strong>
+          <span>YouTube (1280×720)</span>
+        </button>
+        <button class="page-chip" data-w="1200" data-h="627" data-format="LinkedIn Banner">
+          <strong>1.91:1</strong>
+          <span>LinkedIn (1200×627)</span>
+        </button>
+        <button class="page-chip" data-w="1240" data-h="1754" data-format="A4 Poster">
+          <strong>Poster</strong>
+          <span>A4 (1240×1754)</span>
+        </button>
+      </div>
+
+      <div class="bottom-center">
+        <div style="display: flex; align-items: center; gap: 4px;">
+          <button class="btn-icon" id="btnZoomOut" style="width: 26px; height: 26px;">−</button>
+          <span id="zoomLevelText" style="font-size: 11px; font-variant-numeric: tabular-nums; width: 44px; text-align: center;">100%</span>
+          <button class="btn-icon" id="btnZoomIn" style="width: 26px; height: 26px;">+</button>
+          <button class="btn-icon" id="btnZoomFit" style="width: 26px; height: 26px;" title="Fit to Screen">⊡</button>
+        </div>
+      </div>
+
+      <div class="bottom-right">
+        <span id="statusCanvasDims">1080 × 1080 px</span>
+        <span id="statusActiveObject">No Selection</span>
+        <span id="statusMouseCoords">0, 0</span>
+      </div>
+    </footer>
+
+  </div><!-- /.app-shell -->
+
+  <!-- ==================== COMMAND PALETTE MODAL (⌘K) ==================== -->
+  <div class="modal-backdrop" id="modalCommandPalette">
+    <div class="modal-window command-palette-window">
+      <div class="palette-input-wrap">
+        <span style="color: var(--accent); font-size: 16px;">✦</span>
+        <input type="text" class="palette-input" id="commandPaletteInput" placeholder="Type an AI action, tool, or search (e.g. 'Make title cinematic', 'Add text', 'Instagram resize')..." autocomplete="off">
+        <span class="kbd-shortcut">ESC</span>
+      </div>
+      <div class="palette-list" id="paletteList">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TEMPLATES GALLERY MODAL ==================== -->
+  <div class="modal-backdrop" id="modalTemplates">
+    <div class="modal-window template-modal-window">
+      <div class="modal-header">
+        <h2 class="modal-title">Creative Template Marketplace</h2>
+        <button class="btn-icon" id="btnCloseTemplatesModal">✕</button>
+      </div>
+      <div style="padding: 12px 24px; border-bottom: 1px solid var(--border-subtle); display: flex; gap: 8px; overflow-x: auto;" id="templateCategories">
+        <button class="demo-chip active" data-cat="all">All Templates</button>
+        <button class="demo-chip" data-cat="social">Social Media</button>
+        <button class="demo-chip" data-cat="events">Tech & Events</button>
+        <button class="demo-chip" data-cat="marketing">Marketing & Ads</button>
+        <button class="demo-chip" data-cat="posters">Editorial Posters</button>
+      </div>
+      <div class="templates-grid" id="templatesGrid">
+        <!-- Rendered dynamically via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ASSET LIBRARY MODAL ==================== -->
+  <div class="modal-backdrop" id="modalAssets">
+    <div class="modal-window template-modal-window">
+      <div class="modal-header">
+        <h2 class="modal-title">Unified Asset & Stock Library</h2>
+        <button class="btn-icon" id="btnCloseAssetsModal">✕</button>
+      </div>
+      <div class="templates-grid" id="assetsGrid" style="grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));">
+        <!-- Rendered dynamically via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EXPORT STUDIO MODAL ==================== -->
+  <div class="modal-backdrop" id="modalExport">
+    <div class="modal-window" style="width: 100%; max-width: 480px; padding: 24px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
+        <h2 class="modal-title">Export Artwork</h2>
+        <button class="btn-icon" id="btnCloseExportModal">✕</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 14px;">
+        <div>
+          <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 6px;">File Format</label>
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
+            <button class="preset-chip active" data-export-fmt="png">PNG (Lossless)</button>
+            <button class="preset-chip" data-export-fmt="jpeg">JPG (Standard)</button>
+            <button class="preset-chip" data-export-fmt="webp">WebP (Modern)</button>
+            <button class="preset-chip" data-export-fmt="svg">SVG (Vector)</button>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <span class="control-label">Export Quality</span>
+          <div class="control-input-group">
+            <input type="range" id="exportQualitySlider" min="50" max="100" value="95">
+            <span class="val-badge" id="valExportQuality">95%</span>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <span class="control-label">Resolution Scale</span>
+          <select class="styled-select" id="exportScaleSelect">
+            <option value="1">1× (Original 1080px)</option>
+            <option value="2">2× (High Res 2160px)</option>
+            <option value="3">3× (Ultra Print 3240px)</option>
+          </select>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-top: 10px;">
+          <button class="btn-primary" id="btnConfirmDownload" style="flex: 1; padding: 10px;">
+            <span>Download Image</span>
+          </button>
+          <button class="btn-secondary" id="btnExportJSONProject" style="flex: 1; padding: 10px;">
+            <span>Save Project File</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ONBOARDING PERSONALIZATION MODAL ==================== -->
+  <div class="modal-backdrop" id="modalOnboarding">
+    <div class="modal-window" style="width: 100%; max-width: 540px; padding: 30px;">
+      <div style="text-align: center; margin-bottom: 20px;">
+        <span style="font-size: 28px;">✦</span>
+        <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; margin-top: 6px;">Welcome to PixelForge Studio</h2>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">Let's tailor your creative workspace to your preferred workflow.</p>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <div>
+          <label style="font-size: 12px; font-weight: 600; color: var(--text-primary); display: block; margin-bottom: 6px;">What is your primary craft?</label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+            <button class="preset-chip active" data-onboard-craft="social">Social & Marketing</button>
+            <button class="preset-chip" data-onboard-craft="tech">Tech & Event Posters</button>
+            <button class="preset-chip" data-onboard-craft="photo">Photo Manipulation</button>
+            <button class="preset-chip" data-onboard-craft="ui">Visual & UI Design</button>
+          </div>
+        </div>
+
+        <div>
+          <label style="font-size: 12px; font-weight: 600; color: var(--text-primary); display: block; margin-bottom: 6px;">Choose your visual mood:</label>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
+            <button class="preset-chip active" data-onboard-theme="obsidian">🌑 Obsidian</button>
+            <button class="preset-chip" data-onboard-theme="aurora">🌌 Aurora</button>
+            <button class="preset-chip" data-onboard-theme="arctic">🧊 Arctic</button>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="btnFinishOnboarding" style="padding: 12px; width: 100%; margin-top: 8px;">
+          <span>Launch My Workspace</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main JavaScript Engine -->
+  <script src="script.js"></script>
+</body>
+</html>

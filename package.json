@@ -1,0 +1,16 @@
+{
+  "name": "pixelforge-studio",
+  "version": "1.0.0",
+  "description": "PixelForge Studio — The AI-Native Creative Operating System",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^5.4.2"
+  }
+}
